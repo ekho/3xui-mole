@@ -132,6 +132,7 @@ def check(state, target):
             local.wait_until(lambda: ready(opener))
             csrf = call('csrf-token')
             call('login', {'username': 'local-operator', 'password': (state / 'panel-password').read_text()})
+            csrf = call('csrf-token')
             return opener, csrf, call
         def ready(opener):
             try:

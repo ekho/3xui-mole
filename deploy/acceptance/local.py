@@ -167,6 +167,7 @@ def login_panel(port=59444):
     marker='panel-initialized' if port == 59444 else 'panel-second-initialized'
     initialized=STATE/marker
     panel_call(opener,'login',{'username':'local-operator','password':password},csrf,port=port)
+    csrf=panel_call(opener,'csrf-token',port=port)
     if not initialized.exists():write(marker,'yes')
     return opener, csrf
 

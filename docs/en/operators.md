@@ -83,7 +83,7 @@ or deleting a client can restart the core and interrupt other connections.
 The administrator should choose that setting with this effect in mind.
 
 Server cards show reachability, panel version, Xray version and compatibility
-separately. Only 3.10.2 and 3.11.0 are admitted; the new mole does not serve
+separately. Only 3.10.2, 3.11.0 and 3.12.0 are admitted; the new mole does not serve
 3.7.0/3.10.0. `unknown` needs a successful new observation; `unsupported` needs
 a panel upgrade to an admitted release. Online alone does not permit access
 provisioning. Ping/Sync refresh the facts; there is no manual version bypass.

@@ -67,6 +67,7 @@ def panel(port, initialize=False):
     marker = STATE / f'initialized-{port}'
     password = (STATE / 'panel-password').read_text().strip()
     call('login', {'username': 'local-operator', 'password': password}, csrf)
+    csrf = call('csrf-token')
     if initialize and not marker.exists():local.write(marker.name, 'yes')
     status=call('panel/api/server/status')
     config=json.loads(compose('config','--format','json'))

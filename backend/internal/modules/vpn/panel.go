@@ -52,6 +52,13 @@ type panelEnvelope struct {
 }
 
 func (p *PanelClient) call(ctx context.Context, method, path string, body any) (panelEnvelope, error) {
+	p.loginMu.Lock()
+	csrf := p.csrf
+	p.loginMu.Unlock()
+	return p.callWithCSRF(ctx, method, path, body, csrf)
+}
+
+func (p *PanelClient) callWithCSRF(ctx context.Context, method, path string, body any, csrf string) (panelEnvelope, error) {
 	var out panelEnvelope
 	base, e := url.Parse(p.cfg.PanelURL)
 	if e != nil || base.Scheme != "https" || base.Host == "" || base.User != nil || base.RawQuery != "" || base.Fragment != "" {
@@ -78,9 +85,6 @@ func (p *PanelClient) call(ctx context.Context, method, path string, body any) (
 	if p.cfg.PanelToken != "" {
 		req.Header.Set("Authorization", "Bearer "+p.cfg.PanelToken)
 	}
-	p.loginMu.Lock()
-	csrf := p.csrf
-	p.loginMu.Unlock()
 	if csrf != "" {
 		req.Header.Set("X-CSRF-Token", csrf)
 	}
@@ -110,31 +114,32 @@ func (p *PanelClient) auth(ctx context.Context) error {
 		return nil
 	}
 	p.loginMu.Lock()
-	ready := p.csrf != ""
-	p.loginMu.Unlock()
-	if ready {
+	defer p.loginMu.Unlock()
+	if p.csrf != "" {
 		return nil
 	}
-	// Each provisioning operation has its own client; no competing login writes.
 	if p.cfg.PanelUsername == "" || p.cfg.PanelPassword == "" {
 		return ErrPanel
 	}
-	out, e := p.call(ctx, "GET", "csrf-token", nil)
-	var token string
-	if e != nil || !*out.Success || json.Unmarshal(out.Obj, &token) != nil || token == "" {
+	getToken := func() (string, error) {
+		out, err := p.callWithCSRF(ctx, "GET", "csrf-token", nil, "")
+		var token string
+		if err != nil || !*out.Success || json.Unmarshal(out.Obj, &token) != nil || token == "" {
+			return "", ErrPanel
+		}
+		return token, nil
+	}
+	token, err := getToken()
+	if err != nil {
+		return err
+	}
+	out, err := p.callWithCSRF(ctx, "POST", "login", map[string]string{"username": p.cfg.PanelUsername, "password": p.cfg.PanelPassword}, token)
+	if err != nil || !*out.Success {
 		return ErrPanel
 	}
-	p.loginMu.Lock()
-	p.csrf = token
-	p.loginMu.Unlock()
-	out, e = p.call(ctx, "POST", "login", map[string]string{"username": p.cfg.PanelUsername, "password": p.cfg.PanelPassword})
-	if e != nil || !*out.Success {
-		p.loginMu.Lock()
-		p.csrf = ""
-		p.loginMu.Unlock()
-		return ErrPanel
-	}
-	return nil
+	// Login rotates the session on 3.12.0. Cache only its authenticated token.
+	p.csrf, err = getToken()
+	return err
 }
 func (p *PanelClient) RegularInboundIDs(ctx context.Context) ([]int64, error) {
 	if p.auth(ctx) != nil {

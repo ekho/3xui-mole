@@ -210,9 +210,9 @@ curl --fail https://cabinet.example.com/readyz
 
 ### Совместимость 3X-UI
 
-Поддерживаются точные релизы **3.10.2 / штатный Xray 26.10.10** и
-**3.11.0 / штатный Xray 26.10.21**; по умолчанию локальный стенд использует
-3.11.0. Источник версий, OCI digests и CI-матрицы —
+Поддерживаются точные релизы **3.10.2 / штатный Xray 26.10.10**,
+**3.11.0 / штатный Xray 26.10.21** и **3.12.0 / штатный Xray 26.11.9**; по умолчанию локальный стенд использует
+3.12.0. Источник версий, OCI digests и CI-матрицы —
 [`panel_versions.json`](../../backend/internal/modules/vpn/panel_versions.json).
 3.7.0 не поддерживается, 3.10.0 допускается только как источник репетиции
 обновления. Произвольные patch-релизы, другой core и master/node не включаются
@@ -232,9 +232,9 @@ Metadata-only/no-op действия могут обходиться без за
 
 Для Bearer нужен **admin** scope с действующим сроком: monitor не даёт прав
 на клиентские операции (403), неверный токен возвращает 401. Альтернатива —
-логин/пароль с cookie и CSRF. Проверка HTTPS-сертификатов остаётся включённой.
+логин/пароль с cookie и CSRF. После входа адаптер получает токен CSRF новой сессии. Проверка HTTPS-сертификатов остаётся включённой.
 Read→update сохраняет неизвестные поля, `clientHostRuleIds` и keepAlive:
-отсутствие, 0, число и диапазон различаются. На 3.11.0 native-тест проверяет
+отсутствие, 0, число и диапазон различаются. На 3.11.0 и 3.12.0 native-тест проверяет
 host binding в raw/JSON/Clash и диапазон у общего AmneziaWG/VLESS-клиента;
 это не означает поддержку AmneziaWG data plane самим mole.
 
@@ -265,7 +265,7 @@ PostgreSQL. Cutover-check отклоняет несовпадающую схем
 копии БД в приватном state:
 
 ```sh
-python deploy/acceptance/panel_upgrade.py check --target 3.11.0 --state /secure/new-owned-rehearsal
+python deploy/acceptance/panel_upgrade.py check --target 3.12.0 --state /secure/new-owned-rehearsal
 ```
 
 Повторите для 3.10.2 с другим пустым state. `panel-runtime.json` и
