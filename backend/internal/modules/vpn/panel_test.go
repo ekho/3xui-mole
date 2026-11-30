@@ -202,7 +202,11 @@ func TestPanelBoundary(t *testing.T) {
 		switch r.URL.Path {
 		case "/fixture/csrf-token":
 			http.SetCookie(w, &http.Cookie{Name: "csrf", Value: "fixture", Path: "/fixture", Secure: true})
-			reply(map[string]any{"success": true, "obj": "fixture-csrf"})
+			token := "fixture-csrf"
+			if _, err := r.Cookie("session"); err == nil {
+				token = "authenticated-csrf"
+			}
+			reply(map[string]any{"success": true, "obj": token})
 		case "/fixture/login":
 			var body map[string]string
 			json.NewDecoder(r.Body).Decode(&body)
@@ -218,7 +222,7 @@ func TestPanelBoundary(t *testing.T) {
 			json.NewEncoder(w).Encode(map[string]any{"success": true, "obj": map[string]string{"panelVersion": "3.11.0"}})
 		case "/fixture/panel/api/inbounds/list":
 			_, err := r.Cookie("session")
-			if err != nil || r.Header.Get("X-CSRF-Token") != "fixture-csrf" {
+			if err != nil || r.Header.Get("X-CSRF-Token") != "authenticated-csrf" {
 				w.WriteHeader(401)
 				return
 			}

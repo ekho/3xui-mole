@@ -9,7 +9,7 @@ from deploy.acceptance.panel_versions import panel_release, selected_images, sta
 
 class PanelBootstrapTests(unittest.TestCase):
     def test_registry_has_exact_releases_and_explicit_upgrade_source(self):
-        for version in ('3.10.2', '3.11.0'):
+        for version in ('3.10.2', '3.11.0', '3.12.0'):
             release = panel_release(version)
             self.assertTrue(release['image'].startswith('ghcr.io/mhsanaei/3x-ui:'+version+'@sha256:'))
         for version in ('3.7.0', '3.10.0', '3.11.1', 'latest'):
@@ -17,7 +17,7 @@ class PanelBootstrapTests(unittest.TestCase):
         self.assertEqual(panel_release('3.10.0', upgrade_source=True)['version'], '3.10.0')
 
     def test_images_can_be_mixed_but_never_unpinned_or_unknown(self):
-        old, new = panel_release('3.10.2')['image'], panel_release('3.11.0')['image']
+        old, new = panel_release('3.10.2')['image'], panel_release('3.12.0')['image']
         with patch.dict('os.environ', {}, clear=True):
             self.assertEqual(selected_images({}), {'LOCAL_PANEL_IMAGE': new, 'LOCAL_SECOND_PANEL_IMAGE': new})
             self.assertEqual(selected_images({'LOCAL_PANEL_IMAGE': old}), {'LOCAL_PANEL_IMAGE': old, 'LOCAL_SECOND_PANEL_IMAGE': old})

@@ -209,8 +209,8 @@ verify the panel integration before offering that profile in the catalogue.
 
 ### 3X-UI compatibility
 
-The exact supported releases are **3.10.2 / bundled Xray 26.10.10** and
-**3.11.0 / bundled Xray 26.10.21**. The local default is 3.11.0.
+The exact supported releases are **3.10.2 / bundled Xray 26.10.10**,
+**3.11.0 / bundled Xray 26.10.21** and **3.12.0 / bundled Xray 26.11.9**. The local default is 3.12.0.
 [`panel_versions.json`](../../backend/internal/modules/vpn/panel_versions.json)
 is the single source for versions, OCI digests and the CI matrix. 3.7.0 is
 unsupported; 3.10.0 is an upgrade-rehearsal source only. Other patches, custom
@@ -231,9 +231,9 @@ availability. Metadata-only/no-op actions need not mutate the panel.
 
 Bearer authentication requires a valid **admin** token. Monitor cannot mutate
 clients (403); invalid tokens return 401. Username/password uses cookies and
-CSRF. HTTPS certificate verification remains enabled. Read→update retains
+CSRF. After login the adapter fetches the CSRF token for the authenticated session. HTTPS certificate verification remains enabled. Read→update retains
 unknown fields, `clientHostRuleIds` and keepAlive, preserving absent, explicit
-zero, scalar and range values. The 3.11.0 native contract checks host bindings
+zero, scalar and range values. The native contract for 3.11.0 and 3.12.0 checks host bindings
 in raw/JSON/Clash subscriptions and a shared AmneziaWG/VLESS client's range;
 it does not qualify an AmneziaWG data plane managed by mole.
 
@@ -265,7 +265,7 @@ The rehearsal creates a new owned fixture and retains both database copies
 in private state:
 
 ```sh
-python deploy/acceptance/panel_upgrade.py check --target 3.11.0 --state /secure/new-owned-rehearsal
+python deploy/acceptance/panel_upgrade.py check --target 3.12.0 --state /secure/new-owned-rehearsal
 ```
 
 Repeat with 3.10.2 and another empty state. `panel-runtime.json` and

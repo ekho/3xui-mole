@@ -80,7 +80,7 @@ func TestPanelMutationCompatibility(t *testing.T) {
 }
 
 func TestPanelCompatibilityRegistry(t *testing.T) {
-	for _, version := range []string{"3.10.2", "3.11.0", "v3.11.0"} {
+	for _, version := range []string{"3.10.2", "3.11.0", "v3.11.0", "3.12.0", "v3.12.0"} {
 		release, ok := LookupPanelRelease(version)
 		if !ok || release.Version != strings.TrimPrefix(version, "v") || !strings.HasPrefix(release.Image, "ghcr.io/mhsanaei/3x-ui:"+release.Version+"@sha256:") || release.TestedXray == "" {
 			t.Errorf("missing pinned release %q", version)

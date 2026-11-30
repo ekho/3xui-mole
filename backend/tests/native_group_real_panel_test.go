@@ -80,6 +80,9 @@ func TestNativeGroupReconciliationRealPanel(t *testing.T) {
 		t.Fatal("owned provider CSRF unavailable")
 	}
 	call("login", map[string]string{"username": f.cfg.VPN.Panel.PanelUsername, "password": f.cfg.VPN.Panel.PanelPassword})
+	if json.Unmarshal(call("csrf-token", nil), &csrf) != nil || csrf == "" {
+		t.Fatal("owned provider CSRF unavailable")
+	}
 	rows := func() []map[string]any {
 		t.Helper()
 		var out []map[string]any

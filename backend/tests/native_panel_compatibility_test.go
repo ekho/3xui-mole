@@ -70,6 +70,9 @@ func TestNativePanelCompatibility(t *testing.T) {
 		t.Fatal("owned panel CSRF missing")
 	}
 	call("login", map[string]string{"username": f.cfg.VPN.Panel.PanelUsername, "password": f.cfg.VPN.Panel.PanelPassword})
+	if json.Unmarshal(call("csrf-token", nil), &csrf) != nil || csrf == "" {
+		t.Fatal("owned panel CSRF missing")
+	}
 	createToken := func(scope string) string {
 		t.Helper()
 		var token struct {
@@ -148,7 +151,7 @@ func TestNativePanelCompatibility(t *testing.T) {
 		t.Fatal("native detach failed")
 	}
 	var bindings []int64
-	if compatibility.PanelVersion == "3.11.0" {
+	if compatibility.PanelVersion != "3.10.2" {
 		groupID := strings.ReplaceAll(uuid.NewString(), "-", "")[:16]
 		call("panel/api/hosts/add", map[string]any{"groupId": groupID, "inboundIds": []int64{ids[0]}, "hosts": []string{"localhost", "excluded.example.test"}, "remark": "compat-" + target.PanelKey, "security": "same", "randomCount": 1, "cipherSuites": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256", "fingerprint": "unsafe"})
 		t.Cleanup(func() {
@@ -180,7 +183,7 @@ func TestNativePanelCompatibility(t *testing.T) {
 	if err != nil || updated == nil || updated.VPNID != target.VPNID || updated.SubID != target.SubID || updated.LimitIP != 3 || updated.ExpiryTimeMS != access.ExpiryTimeMS || !reflect.DeepEqual(updated.InboundIDs, target.InboundIDs) {
 		t.Fatal("native update changed identity, units or memberships")
 	}
-	if compatibility.PanelVersion == "3.11.0" {
+	if compatibility.PanelVersion != "3.10.2" {
 		var got []int64
 		if json.Unmarshal(updated.Raw["clientHostRuleIds"], &got) != nil || !reflect.DeepEqual(got, bindings) {
 			t.Fatal("native update lost host binding")
@@ -222,7 +225,7 @@ func TestNativePanelCompatibility(t *testing.T) {
 			}
 		}
 	}
-	if compatibility.PanelVersion == "3.11.0" {
+	if compatibility.PanelVersion != "3.10.2" {
 		key, e := ecdh.X25519().GenerateKey(rand.Reader)
 		if e != nil {
 			t.Fatal("owned AmneziaWG key generation failed")
